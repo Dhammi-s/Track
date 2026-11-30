@@ -1,0 +1,13 @@
+{
+  "name": "checkin-booth",
+  "version": "1.0.0",
+  "description": "Consent-first photo-booth / check-in app. Admin generates a link; whoever opens it is clearly asked to take a selfie and share their location, and can decline.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

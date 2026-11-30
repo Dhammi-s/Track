@@ -1,0 +1,9 @@
+node_modules/
+
+# Local data: uploaded selfies + locations + submissions. Never commit — contains personal data.
+data/
+
+# Logs / env
+*.log
+.env
+.DS_Store
