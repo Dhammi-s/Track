@@ -1,6 +1,7 @@
 # Check-in Booth 📸📍
 
-A **consent-first** photo-booth / check-in app.
+A **consent-first** photo-booth / check-in app, backed by **MySQL** and ready to
+run on Vercel (or any Node host).
 
 The admin logs in, generates a shareable link, and sends it to friends. Whoever
 opens the link sees a clear screen explaining exactly what's being asked — a
@@ -11,44 +12,55 @@ one, or decline entirely. Nothing is captured or sent until they press
 The admin dashboard shows each response: the selfie, a map link for the
 location, the name they typed, and the time — or "Declined".
 
-## Run it
+## Configuration (environment variables)
+
+Set these in **Vercel → Project → Settings → Environment Variables** (and in a
+local `.env` file for development — copy `.env.example` to `.env`):
+
+| Variable | Required | Notes |
+|---|---|---|
+| `DATABASE_URL` | **Yes** | Your MySQL connection string: `mysql://USER:PASSWORD@HOST:3306/DBNAME` |
+| `DB_SSL` | No | `true`/`false`. TLS is ON by default for any non-localhost host; set `false` for a plain local DB |
+| `ADMIN_USER` | No | Admin username (default `jasmeet.singh`) |
+| `ADMIN_PASS` | No | Admin password (set this in production rather than using the default) |
+| `SESSION_SECRET` | No | Long random string used to sign the login cookie |
+
+The app creates its own tables (`links`, `submissions`) on first run — you just
+need an empty database and a user that can `CREATE TABLE`.
+
+## Run locally
 
 ```powershell
 cd D:\track
 npm install
+copy .env.example .env   # then edit .env and put your DATABASE_URL
 npm start
 ```
 
-Then open **http://localhost:3000/admin/login**.
+Open **http://localhost:3000/admin/login**.
 
-**Admin credentials**
-- Username: `jasmeet.singh`
-- Password: `jassa3540N@1`
+## Deploy on Vercel
+
+1. Import the GitHub repo in Vercel (already done).
+2. Go to **Settings → Environment Variables** and add `DATABASE_URL` (and
+   optionally `ADMIN_PASS`, `SESSION_SECRET`).
+3. **Redeploy** (Deployments → ⋯ → Redeploy). Env vars only take effect on a new build.
+4. Open `https://<your-app>.vercel.app/admin/login`.
+
+> Vercel serves over HTTPS, so camera + location work for anyone you send the
+> link to — no tunnel needed.
 
 ## How to use
 
 1. Log in at `/admin/login`.
-2. Click **Generate new link** (optionally give it a label).
+2. Click **Generate new link** (optionally label it).
 3. Copy the link and send it to a friend.
-4. Your friend opens it, chooses what to share, and presses **Send check-in**.
+4. They open it, choose what to share, and press **Send check-in**.
 5. Their response appears on your dashboard.
-
-## Sharing the link outside your computer
-
-Browsers only allow camera + location on **HTTPS** or on **localhost**. So the
-link works perfectly on the same machine, but to send it to a friend on another
-device you need an HTTPS address. Easiest options:
-
-- **ngrok**: `ngrok http 3000` → gives you an `https://…` URL that tunnels to your app.
-- **Cloudflare Tunnel**: `cloudflared tunnel --url http://localhost:3000`.
-
-Either gives a public HTTPS URL; generate the link while running behind it, or
-just replace the host part of the generated link with the HTTPS host.
 
 ## Notes
 
-- Data is stored locally in `data/db.json`, selfies in `data/uploads/`.
-- Uploaded selfies are only served to a logged-in admin.
-- Admin sessions are in-memory, so logging in again is needed after a restart.
+- Selfies are stored as data URLs in the `submissions` table (no file storage needed).
+- Admin auth uses a stateless signed cookie, so it works across Vercel's serverless invocations.
 - This app only ever shows people what it's collecting and lets them say no.
   That's the whole design — don't modify it to capture without consent.

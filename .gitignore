@@ -1,6 +1,6 @@
 node_modules/
 
-# Local data: uploaded selfies + locations + submissions. Never commit — contains personal data.
+# Legacy local data folder (old file-based version). Never commit.
 data/
 
 # Logs / env
